@@ -25,6 +25,7 @@ import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import axios from 'axios';
 import TransactionHistory from './TransactionHistory';
+import WartRun from './components/WartRun';
 import AddressBookModal from './components/AddressBook/AddressBookModal';
 import QrScannerModal from './components/QrScannerModal';
 import { Contact } from './types';
@@ -388,7 +389,7 @@ const PasswordCriteria: React.FC<{ password: string; confirmPassword?: string }>
 };
 
 /**
- * Explain the wait rather than just spinning through it — the pause during
+ * The running logo covers the pause. The line under it explains why:
  * 'Encrypting wallet…' is the password KDF doing the work that makes a stolen
  * phone useless, and users read an unexplained freeze as the app hanging.
  */
@@ -427,7 +428,9 @@ function SavingOverlay({ visible, status }: { visible: boolean; status: string }
         zIndex: 50,
       }}
     >
-      <ActivityIndicator size="large" color={defiColors.goldHover} />
+      <View style={{ width: '88%', maxWidth: 360 }}>
+        <WartRun height={200} />
+      </View>
       <Text
         style={{
           color: theme.colors.textPrimary,
@@ -3101,7 +3104,7 @@ const Wallet: React.FC<{ brand?: React.ReactNode }> = ({ brand }) => {
           </ScrollView>
         </WalletChrome>
       ) : (
-        <ActivityIndicator size="large" color={defiColors.goldHover} />
+        <WartRun height={220} />
       )}
 
       {/* ==================== MODALS ==================== */}
