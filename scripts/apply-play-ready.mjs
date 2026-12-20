@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 /**
- * Keep the gitignored android tree Play-ready without expo prebuild.
- * Sideload builds stay on com.anonymous.warthogwallet.
- * bundleRelease -PplayStore=true switches the id to org.warthog.wallet.
+ * Keep the gitignored android tree on the same application id as app.json.
+ * Website APKs and Play bundles both install as org.warthog.wallet.
  * Safe to run repeatedly.
  */
 import fs from 'node:fs';
@@ -13,9 +12,11 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const gradlePath = path.join(root, 'android', 'app', 'build.gradle');
 const manifestPath = path.join(root, 'android', 'app', 'src', 'main', 'AndroidManifest.xml');
 
-const playFlag = `def playStore = (findProperty('playStore') ?: 'false').toBoolean()`;
-const playApplicationId = `applicationId playStore ? 'org.warthog.wallet' : 'com.anonymous.warthogwallet'`;
-const sideloadApplicationId = `applicationId 'com.anonymous.warthogwallet'`;
+const releaseApplicationId = `applicationId 'org.warthog.wallet'`;
+const legacyApplicationIds = [
+  `applicationId playStore ? 'org.warthog.wallet' : 'com.anonymous.warthogwallet'`,
+  `applicationId 'com.anonymous.warthogwallet'`,
+];
 const symbolLevel = `debugSymbolLevel 'SYMBOL_TABLE'`;
 
 const releaseNsc = `<?xml version="1.0" encoding="utf-8"?>
@@ -45,23 +46,13 @@ if (!fs.existsSync(gradlePath)) {
 let gradle = fs.readFileSync(gradlePath, 'utf8');
 let gradleChanged = false;
 
-if (!gradle.includes(playFlag)) {
-  const anchor = 'android {';
-  const at = gradle.indexOf(anchor);
-  if (at < 0) {
-    console.error('Could not find android block in build.gradle');
+if (!gradle.includes(releaseApplicationId) || legacyApplicationIds.some((legacy) => gradle.includes(legacy))) {
+  const legacy = legacyApplicationIds.find((entry) => gradle.includes(entry));
+  if (!legacy) {
+    console.error('Could not find applicationId to set to org.warthog.wallet');
     process.exit(1);
   }
-  gradle = `${gradle.slice(0, at)}${playFlag}\n\n${gradle.slice(at)}`;
-  gradleChanged = true;
-}
-
-if (!gradle.includes(playApplicationId)) {
-  if (!gradle.includes(sideloadApplicationId)) {
-    console.error('Could not find the sideload applicationId to switch');
-    process.exit(1);
-  }
-  gradle = gradle.replace(sideloadApplicationId, playApplicationId);
+  gradle = gradle.replace(legacy, releaseApplicationId);
   gradleChanged = true;
 }
 
@@ -81,7 +72,7 @@ if (!gradle.includes(symbolLevel)) {
 
 if (gradleChanged) {
   fs.writeFileSync(gradlePath, gradle);
-  console.log('Updated android/app/build.gradle for Play Store builds');
+  console.log('Updated android/app/build.gradle to applicationId org.warthog.wallet');
 } else {
   console.log('Play Store gradle settings already applied');
 }

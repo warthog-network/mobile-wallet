@@ -2,8 +2,11 @@
 start:
     npx expo start -c
 
-# Play Store Android App Bundle (requires .secrets/keystore.properties)
+# Play Store Android App Bundle (requires .secrets/keystore.properties).
+# Prebuild --clean so a stale android/ tree cannot keep com.anonymous.warthogwallet.
 android-bundle:
-    npx expo prebuild --platform android
-    node scripts/apply-release-signing.mjs
-    cd android && ./gradlew bundleRelease
+    npm run android:bundle
+
+# Website sideload APK. Same application id and signing key as the Play bundle.
+android-apk:
+    npm run android:apk

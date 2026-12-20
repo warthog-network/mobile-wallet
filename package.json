@@ -1,6 +1,6 @@
 {
   "name": "warthog-wallet",
-  "version": "1.0.64",
+  "version": "1.0.65",
   "main": "index.ts",
   "scripts": {
     "start": "REACT_NATIVE_PACKAGER_HOSTNAME=$(hostname -I | awk '{print $1}') expo start --lan",
@@ -10,8 +10,9 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "verify:warthog-ts": "npx bun scripts/verify-warthog-ts.mjs",
-    "android:prebuild": "npx expo prebuild --platform android && node scripts/apply-release-signing.mjs",
-    "android:bundle": "node scripts/apply-play-ready.mjs && cd android && EXPO_PUBLIC_PLAY_STORE=1 ./gradlew bundleRelease -PplayStore=true -PreactNativeArchitectures=armeabi-v7a,arm64-v8a"
+    "android:prebuild": "npx expo prebuild --platform android --clean && node scripts/apply-release-signing.mjs && node scripts/apply-play-ready.mjs && node scripts/assert-android-application-id.mjs",
+    "android:apk": "npm run android:prebuild && cd android && ./gradlew assembleRelease && node scripts/assert-android-application-id.mjs --apk android/app/build/outputs/apk/release/app-release.apk",
+    "android:bundle": "npm run android:prebuild && cd android && EXPO_PUBLIC_PLAY_STORE=1 ./gradlew bundleRelease -PreactNativeArchitectures=armeabi-v7a,arm64-v8a"
   },
   "overrides": {
     "@noble/hashes": "$@noble/hashes"
